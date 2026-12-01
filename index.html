@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<title>Cernux · SSH client for the hosts and passwords you already have</title>
+<meta name="description" content="Cernux is a free, open-source desktop SSH client that finds your servers in your files, Zabbix or Proxmox VE, and takes their passwords from KeePassXC, Bitwarden, Vaultwarden, 1Password or Passbolt.">
+<meta name="theme-color" content="#101915">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cernux.github.io/">
+<meta property="og:title" content="Cernux · Where hosts meet credentials.">
+<meta property="og:description" content="Free, open-source desktop SSH client: hosts from your files, credentials from your password manager.">
+<meta property="og:image" content="https://cernux.github.io/media/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+/* VOICE everyday tool for system administrators: calm, exact, a little proud
+   IDEA the logo itself: hosts (green antler) and credentials (gold antler) meet in the app
+   PICTURE the app running (video in a window), then the two branches meeting in the app
+   COLOUR official "Celtic green": ground #101915, ink #E4EFE6, green #97D8A7, gold #DCC18D
+   TYPE system UI sans, heavy for titles; monospace for addresses and commands
+   LAYOUT laptop: title and download left, the app window right; phone: title, window, buttons */
+:root{color-scheme:dark;--bg:#101915;--bg2:#142019;--panel:#17231d;--ink:#e4efe6;--muted:#a9bcae;--line:#2a3a31;--green:#97d8a7;--gold:#dcc18d;--warn:#e8a27c;--mono:ui-monospace,"Cascadia Mono","SFMono-Regular",Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+a{color:var(--green);text-underline-offset:3px}
+a:hover{color:var(--ink)}
+img,video{display:block;max-width:100%;height:auto}
+code,kbd,.mono{font-family:var(--mono);font-size:.88em}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0}
+h2{font-size:clamp(30px,3.6vw,44px);font-weight:800;max-width:22em}
+h3{font-size:20px;font-weight:700;letter-spacing:-.01em}
+p{margin:0}
+.band{padding-block:clamp(40px,6vw,88px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+.alt{background:var(--bg2);border-block:1px solid var(--line)}
+.muted{color:var(--muted)}
+.small{font-size:15px}
+/* navigation */
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-block:10px}
+.nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:800;letter-spacing:.14em;font-size:15px;margin-right:auto}
+.brand svg{width:36px;height:36px}
+.nav nav{display:flex;gap:4px 20px;flex-wrap:wrap}
+.nav nav a{color:var(--muted);text-decoration:none;font-size:15px}
+.nav nav a:hover{color:var(--ink)}
+/* hero */
+.hero .wrap{display:grid;gap:40px;align-items:center}
+@media(min-width:1000px){.hero .wrap{grid-template-columns:minmax(0,5.4fr) minmax(0,6.6fr)}}
+h1{font-size:clamp(40px,4.4vw,60px);font-weight:850;line-height:1.04}
+h1 .g{color:var(--green)}h1 .y{color:var(--gold)}
+.lede{font-size:clamp(18px,1.6vw,20px);color:var(--muted);margin-top:22px;max-width:34em}
+.lede b{color:var(--ink);font-weight:600}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 20px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;font-weight:650;font-size:16px}
+.btn:hover{border-color:var(--green);color:var(--ink)}
+.btn.primary{background:var(--green);border-color:var(--green);color:#0d1a12}
+.btn.primary:hover{background:#b3e6bf;color:#0d1a12}
+.btn small{font-weight:500;opacity:.75}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:22px;font-size:15px;color:var(--muted);padding:0;list-style:none}
+.facts li::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:8px;vertical-align:2px}
+.window{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0c130f;box-shadow:0 24px 60px -30px #000}
+.window video{width:100%;aspect-ratio:16/10;background:#0c130f}
+.window figcaption{font-size:14px;color:var(--muted);padding:9px 14px;border-top:1px solid var(--line)}
+/* where they meet */
+.meet{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;margin-top:44px}
+.side{list-style:none;margin:0;padding:0;display:grid;gap:14px;position:relative;z-index:1}
+.side li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 14px}
+.side b{display:block;font-family:var(--mono);font-size:15px;font-weight:600}
+.side span{font-size:14px;color:var(--muted)}
+.hosts li{border-left:3px solid var(--green)}
+.creds li{border-left:3px solid var(--gold)}
+.side-h{font-size:14px;font-weight:700;margin-bottom:2px}
+.hosts .side-h{color:var(--green)}.creds .side-h{color:var(--gold)}
+.side-h{background:none!important;border:0!important;padding:0 2px!important}
+.head{position:relative;z-index:1;text-align:center;display:grid;justify-items:center;gap:14px}
+.head svg.mark{width:min(200px,70%);height:auto}
+.term{width:100%;max-width:360px;text-align:left;background:#0c130f;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-family:var(--mono);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.term .p{color:var(--green);font-weight:700}.term .r{color:#e88a7c;font-weight:700}
+svg.links{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.steps{list-style:none;padding:0;margin:52px 0 0;display:grid;gap:28px;counter-reset:s}
+@media(min-width:800px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.steps li{border-top:2px solid var(--line);padding-top:18px}
+.steps li:nth-child(1){border-color:var(--green)}.steps li:nth-child(2){border-color:var(--gold)}.steps li:nth-child(3){border-color:var(--ink)}
+.steps p{margin-top:8px;color:var(--muted);font-size:16px}
+@media(max-width:760px){.meet{grid-template-columns:minmax(0,1fr);gap:18px}.head{order:2}.creds{order:3}svg.links{display:none}.side{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.side-h{grid-column:1/-1}}
+/* features */
+.feature{display:grid;gap:28px;align-items:center;margin-top:64px}
+@media(min-width:900px){.feature{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.feature.flip{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.feature.flip .shot{order:2}}
+.shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0c130f}
+.shot img{width:100%;height:auto}
+.feature h3{font-size:clamp(24px,2.4vw,30px);font-weight:800}
+.feature p{margin-top:12px;color:var(--muted)}
+.feature ul{margin:14px 0 0;padding-left:20px;color:var(--muted)}
+.feature li{margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;margin-top:40px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.card h3{font-size:18px}
+.card p{margin-top:8px;color:var(--muted);font-size:15.5px}
+/* themes */
+.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:36px}
+.themes figure{margin:0}
+.themes img{width:100%;border:1px solid var(--line);border-radius:10px}
+.themes figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+/* security */
+.two{display:grid;gap:22px;margin-top:36px}
+@media(min-width:860px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.two ul{margin:12px 0 0;padding-left:20px;color:var(--muted);font-size:16px}
+.two li{margin-top:7px}
+.note{margin-top:28px;border:1px solid color-mix(in srgb,var(--warn) 55%,var(--line));background:color-mix(in srgb,var(--warn) 8%,var(--bg));border-radius:12px;padding:16px 20px;font-size:16px}
+.note b{color:var(--warn)}
+/* download */
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:36px}
+.os{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.os.mine{border-color:var(--green)}
+.os h3{display:flex;align-items:baseline;gap:10px}
+.os h3 small{font-size:13px;font-weight:600;color:var(--green)}
+.os .btn{justify-content:space-between}
+.os p{font-size:15px;color:var(--muted)}
+pre{margin:14px 0 0;background:#0c130f;border:1px solid var(--line);border-radius:10px;padding:14px 16px;font:14px/1.55 var(--mono);overflow-x:auto;color:var(--ink)}
+.steps2{display:grid;gap:22px;margin-top:28px}
+@media(min-width:860px){.steps2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* footer */
+footer .wrap{display:grid;gap:24px;align-items:start}
+@media(min-width:800px){footer .wrap{grid-template-columns:minmax(0,1fr) auto}}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:15px}
+footer p{font-size:14px;color:var(--muted);margin-top:10px;max-width:46em}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="antler" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M34 102 L54 65 L54 12 M54 65 L99 40 L114 10 M82 50 L126 55 M54 40 L24 20 L24 6"/>
+      <g fill="currentColor" stroke="none"><circle cx="54" cy="12" r="4"/><circle cx="114" cy="10" r="4"/><circle cx="126" cy="55" r="4"/><circle cx="24" cy="6" r="4"/></g>
+    </g>
+    <g id="mark">
+      <use href="#antler" color="#97D8A7" transform="scale(-1 1)"/>
+      <use href="#antler" color="#DCC18D"/>
+      <path stroke="#E4EFE6" fill="#17231D" stroke-width="3.2" stroke-linejoin="round" d="M-34 102 L-65 87 L-53 112 L-29 123 L-22 148 L-11 162 L0 170 L11 162 L22 148 L29 123 L53 112 L65 87 L34 102 L0 94 Z"/>
+      <path stroke="#E4EFE6" fill="none" stroke-width="2.8" stroke-linecap="round" d="M-23 126 L-12 130 M23 126 L12 130"/>
+      <path fill="#E4EFE6" d="M-8 153 L0 160 L8 153 Z"/>
+    </g>
+  </defs>
+</svg>
+
+<header class="nav band">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Cernux, back to the top"><svg viewBox="0 0 280 280" aria-hidden="true"><use href="#mark" transform="translate(140 52)"/></svg>CERNUX</a>
+    <nav aria-label="Sections">
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#security">Security</a>
+      <a href="#download">Download</a>
+      <a href="https://github.com/cernux/cernux">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero band">
+  <div class="wrap">
+    <div>
+      <h1>Where <span class="g">hosts</span> meet <span class="y">credentials</span>.</h1>
+      <p class="lede">Cernux is a desktop SSH client that <b>finds your servers where you already keep them</b> (inventories, logs, Zabbix, Proxmox VE) and <b>takes their passwords from the password manager you already use</b>. Nothing is copied into it and nothing goes to a cloud.</p>
+      <div class="cta">
+        <a class="btn primary" id="dl-main" href="#download">Download</a>
+        <a class="btn" href="https://github.com/cernux/cernux">Source code</a>
+      </div>
+      <ul class="facts">
+        <li>Free and open source (GPL-3.0)</li>
+        <li>Windows, Linux, macOS</li>
+        <li>No account, no telemetry</li>
+      </ul>
+    </div>
+    <figure class="window">
+      <video class="clip" src="media/clips/hero.mp4" poster="media/clips/hero.jpg" muted loop playsinline preload="metadata" aria-label="Adding Zabbix lists five servers; connecting to one, Cernux shows the credentials found in KeePassXC and in Vaultwarden, and remembers the choice; five servers in five tabs, then each in its own window, and back"></video>
+      <figcaption>Add Zabbix and your servers appear. Two password managers know one of them: pick a credential once, Cernux remembers it. Then five servers in tabs, or each in its own window. <a href="media/cernux-tour.mp4">Watch the whole tour</a> (about 3 minutes).</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="how" class="band alt">
+  <div class="wrap">
+    <h2>Your hosts on one side, your credentials on the other.</h2>
+    <p class="muted" style="margin-top:14px;max-width:44em">The two antlers of the logo mean exactly that: the left one is where your servers are listed, the right one is where their passwords live. Cernux is the head, where they meet.</p>
+    <div class="meet" id="meet">
+      <ul class="side hosts" aria-label="Host sources">
+        <li class="side-h">Hosts from what you already have</li>
+        <li><b>inventory.ini</b><span>Ansible, YAML, JSON, CSV</span></li>
+        <li><b>auth.log</b><span>logs, notes, anything</span></li>
+        <li><b>Zabbix</b><span>the hosts it monitors</span></li>
+        <li><b>Proxmox VE</b><span>VMs and containers</span></li>
+      </ul>
+      <div class="head">
+        <svg class="mark" viewBox="0 0 280 230" role="img" aria-label="Cernux logo"><use href="#mark" transform="translate(140 52)"/></svg>
+        <div class="term" aria-label="A terminal connected as root"><span class="p">deploy@web01</span>:~$ uptime<br>&nbsp;19:22 up 5 days, load 0.38<br><span class="r">root@db01</span>:~#</div>
+      </div>
+      <ul class="side creds" aria-label="Password managers">
+        <li class="side-h">Credentials from your manager</li>
+        <li><b>KeePassXC</b><span>browser integration, local</span></li>
+        <li><b>Bitwarden</b><span>and Vaultwarden, self-hosted</span></li>
+        <li><b>1Password</b><span>approved in the 1Password app</span></li>
+        <li><b>Passbolt</b><span>your team's own server</span></li>
+      </ul>
+      <svg class="links" id="links" aria-hidden="true"></svg>
+    </div>
+    <ol class="steps">
+      <li><h3>Bring in what you have</h3><p>Drop inventories, YAML, JSON, CSV or plain logs: Cernux keeps the IP addresses and ignores the rest. Or connect Zabbix or Proxmox VE, and the list keeps itself up to date.</p></li>
+      <li><h3>Pick the credential</h3><p>Click a host and Cernux asks your password managers for matching entries, e.g. by the entry URL <code>ssh://10.20.0.11</code>. You choose; nothing is tried behind your back.</p></li>
+      <li><h3>You are in</h3><p>The server key is checked before any password is sent. Become root with <code>sudo -i</code> if you want. Cernux remembers where the credential was, never the password.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="features" class="band">
+  <div class="wrap">
+    <h2>Made for people who manage a lot of servers.</h2>
+    <div class="feature">
+      <div class="shot"><video class="clip" src="media/clips/sources.mp4" poster="media/clips/sources.jpg" muted loop playsinline preload="none" aria-label="Adding Proxmox VE in Settings, confirming its certificate, and its virtual machines appearing in the list"></video></div>
+      <div>
+        <h3>Lists that keep themselves up to date</h3>
+        <p>Connect Cernux to Zabbix or Proxmox VE with a read-only token, and your servers appear with their names. Cernux asks again on the schedule you choose: new machines are added, gone ones are marked for you to review.</p>
+        <ul>
+          <li>Zabbix: the hosts it monitors, optionally only some host groups.</li>
+          <li>Proxmox VE: virtual machines and containers with their IP, optionally by tag or pool.</li>
+          <li>A self-signed certificate is trusted only after you compare its fingerprint, like an SSH server key.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="feature flip">
+      <div class="shot"><video class="clip" src="media/clips/import.mp4" poster="media/clips/import.jpg" muted loop playsinline preload="none" aria-label="Pasting an Ansible inventory: its IP addresses become a list of hosts"></video></div>
+      <div>
+        <h3>Any text is an inventory</h3>
+        <p>Drop or paste Ansible inventories, YAML, JSON, CSV, HCL, Bitvise files or plain logs. Cernux keeps the IP addresses and ignores everything else; nothing in the files is ever run.</p>
+        <ul>
+          <li>Files you import are watched and kept in sync when they change.</li>
+          <li>Contexts keep production and staging apart, even when they use the same addresses.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="feature">
+      <div class="shot"><img src="media/credentials.webp" width="1600" height="928" loading="lazy" alt="The Connect dialog for 10.20.0.11 listing two KeePassXC entries and one Vaultwarden entry, with Remember this choice ticked"></div>
+      <div>
+        <h3>Passwords stay in your password manager</h3>
+        <p>Cernux shows the entries that match the host and lets you choose. It keeps a reference to the entry, so the next connection is one click, and it never copies your vault.</p>
+        <ul>
+          <li>KeePassXC is paired once and approved inside KeePassXC.</li>
+          <li>Several managers at once, limited per context (for example only the client's vault for the client's servers).</li>
+          <li>When a password you typed for a manual connection works, Cernux offers to save it, in your manager or in its own vault. Your choice.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="feature flip">
+      <div class="shot"><video class="clip" src="media/clips/root.mp4" poster="media/clips/root.jpg" muted loop playsinline preload="none" aria-label="Connecting to db01 with Become root ticked: a root shell, the tab marked ROOT"></video></div>
+      <div>
+        <h3>Root when you need it</h3>
+        <p>Tick "Become root" and Cernux answers the <code>sudo</code> prompt with the same credential, or asks you for another. The tab is marked ROOT.</p>
+        <ul>
+          <li>The password is typed only while the sudo prompt is really waiting, never into the shell.</li>
+          <li>Your keys are held back while Cernux answers; Ctrl+C still cancels.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="feature">
+      <div class="shot"><video class="clip" src="media/clips/sftp.mp4" poster="media/clips/sftp.jpg" muted loop playsinline preload="none" aria-label="Opening SFTP from a terminal tab and copying a file from the server to this computer"></video></div>
+      <div>
+        <h3>Files on the same connection</h3>
+        <p>Open SFTP from a terminal tab without logging in again. Two panes, driven from the keyboard: arrows to move, Shift+arrows to copy to the other side.</p>
+        <ul>
+          <li>Type to filter, with wildcards and <code>/regex/</code>.</li>
+          <li>A transfer queue you can cancel, recent folders, rename and delete (local files go to the Trash).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="feature flip">
+      <div class="shot"><video class="clip" src="media/clips/lock.mp4" poster="media/clips/lock.jpg" muted loop playsinline preload="none" aria-label="Setting automatic locking to 5 minutes in Settings, then locking and unlocking Cernux"></video></div>
+      <div>
+        <h3>Locks itself when you step away</h3>
+        <p>After the minutes you choose without using it (15 by default, anything from 1 minute to a day), Cernux locks: its data is encrypted again, its other windows close and the main window asks for your master password. You can also lock it yourself at any moment.</p>
+        <ul>
+          <li>Your SSH sessions keep running in the background while it is locked, or close, if you prefer.</li>
+          <li>Password managers are locked with it: Bitwarden's session, Passbolt's passphrase and 1Password's sign-in are dropped.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card"><h3>Tabs and windows</h3><p>Drag tabs to reorder or out of the window to detach them; sessions survive the move. Or give every terminal its own window, arranged for you.</p></div>
+      <div class="card"><h3>Server keys first</h3><p>Unknown servers show their fingerprint before anything is sent. A changed key blocks the connection.</p></div>
+      <div class="card"><h3>Safe paste and clipboard</h3><p>Pasted text cannot carry hidden commands. Programs on the server may copy to your clipboard (OSC 52) only with your permission.</p></div>
+      <div class="card"><h3>Encrypted, local</h3><p>Lists, connections and settings are kept on your computer, encrypted with your own master password (Argon2id, XChaCha20-Poly1305). Encrypted backups too.</p></div>
+      <div class="card"><h3>Lists that keep up</h3><p>Imported files are watched for changes; Zabbix and Proxmox VE are asked again on your schedule, with read-only tokens. New hosts appear with their names; gone ones are marked, never deleted.</p></div>
+      <div class="card"><h3>Contexts</h3><p>Production, staging, client A: the same IP in two contexts is two machines, each with its own credentials.</p></div>
+      <div class="card"><h3>Comfortable for hours</h3><p>12 themes, 5 bundled terminal fonts, adjustable scale, search in the scrollback.</p></div>
+      <div class="card"><h3>Updates when you say so</h3><p>When you unlock it and once a day after that, Cernux checks for a new version and tells you. Updates are signed; "Update and restart" waits for your click.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" aria-labelledby="themes-h">
+  <div class="wrap">
+    <h2 id="themes-h">Twelve themes. The logo follows them.</h2>
+    <p class="muted" style="margin-top:14px;max-width:44em">The app icon in the taskbar, the tray and the Dock takes the colours of the theme too.</p>
+    <div class="feature" style="margin-top:36px">
+      <div class="shot"><video class="clip" src="media/clips/themes.mp4" poster="media/clips/themes.jpg" muted loop playsinline preload="none" aria-label="Switching between themes in Settings"></video></div>
+      <div><h3>Pick one, change your mind</h3><p>Dark and light themes, from the official Celtic green to Midnight, Ember and Ocean. The change is instant, in every window.</p></div>
+    </div>
+    <div class="themes">
+      <figure><img src="media/theme-cernux.webp" width="1000" height="625" loading="lazy" alt="Cernux theme"><figcaption>Cernux (official)</figcaption></figure>
+      <figure><img src="media/theme-light.webp" width="1000" height="625" loading="lazy" alt="Light theme"><figcaption>Light</figcaption></figure>
+      <figure><img src="media/theme-midnight.webp" width="1000" height="625" loading="lazy" alt="Midnight theme"><figcaption>Midnight</figcaption></figure>
+      <figure><img src="media/theme-ember.webp" width="1000" height="625" loading="lazy" alt="Ember theme"><figcaption>Ember</figcaption></figure>
+      <figure><img src="media/theme-mint.webp" width="1000" height="625" loading="lazy" alt="Mint theme"><figcaption>Mint</figcaption></figure>
+      <figure><img src="media/theme-ocean.webp" width="1000" height="625" loading="lazy" alt="Ocean theme"><figcaption>Ocean</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="security" class="band">
+  <div class="wrap">
+    <h2>Honest about security.</h2>
+    <div class="two">
+      <div class="card">
+        <h3>What Cernux protects</h3>
+        <ul>
+          <li>Your data at rest while Cernux is locked: hosts, lists, references, API keys and pairings are encrypted with a key derived from your master password.</li>
+          <li>Server passwords are fetched when you connect and wiped from memory afterwards (best effort); they are not stored unless you choose to.</li>
+          <li>The interface never receives secrets, and every action checks the lock state.</li>
+          <li>Updates are signed, and installed only when you click. The daily check sends nothing about you, and you can switch it off.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>What it cannot protect against</h3>
+        <ul>
+          <li>Malware, a keylogger or an administrator on your computer while Cernux is unlocked.</li>
+          <li>A compromised password manager or server.</li>
+          <li>Losing the master password: the local data cannot be recovered (your password managers are not affected).</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note"><b>Alpha software.</b> Cernux has not been independently audited yet. Read the <a href="https://github.com/cernux/cernux/blob/main/SECURITY.md">security policy</a> and the <a href="https://github.com/cernux/cernux/blob/main/docs/THREAT_MODEL.md">threat model</a>, and report problems privately through GitHub's "Report a vulnerability".</p>
+  </div>
+</section>
+
+<section id="download" class="band alt">
+  <div class="wrap">
+    <h2>Download <span id="ver" class="muted" style="font-weight:600"></span></h2>
+    <p class="muted" style="margin-top:14px;max-width:46em">Built in public by GitHub Actions from the tagged source, with a SHA-256 list, an SBOM and a signed build provenance for every file. The installers are not code-signed yet, so your system will warn the first time.</p>
+    <div class="dl">
+      <div class="os" data-os="windows">
+        <h3>Windows <small hidden>your system</small></h3>
+        <a class="btn primary" data-asset="x64-setup.exe" href="https://github.com/cernux/cernux/releases">Installer <small>.exe</small></a>
+        <a class="btn" data-asset="_en-US.msi" href="https://github.com/cernux/cernux/releases">MSI package <small>.msi</small></a>
+        <p>Windows 10 and 11, 64-bit. SmartScreen warns about an unknown publisher: More info, then Run anyway.</p>
+      </div>
+      <div class="os" data-os="mac">
+        <h3>macOS <small hidden>your system</small></h3>
+        <a class="btn primary" data-asset="aarch64.dmg" href="https://github.com/cernux/cernux/releases">Apple silicon <small>.dmg</small></a>
+        <a class="btn" data-asset="x64.dmg" href="https://github.com/cernux/cernux/releases">Intel <small>.dmg</small></a>
+        <p>Built by CI but not yet tested on a Mac. First start: System Settings, Privacy &amp; Security, Open Anyway.</p>
+      </div>
+      <div class="os" data-os="linux">
+        <h3>Linux <small hidden>your system</small></h3>
+        <a class="btn primary" data-asset=".AppImage" href="https://github.com/cernux/cernux/releases">AppImage <small>any distribution</small></a>
+        <a class="btn" data-asset=".deb" href="https://github.com/cernux/cernux/releases">Debian, Ubuntu <small>.deb</small></a>
+        <a class="btn" data-asset=".rpm" href="https://github.com/cernux/cernux/releases">Fedora, openSUSE <small>.rpm</small></a>
+      </div>
+    </div>
+    <div class="steps2">
+      <div>
+        <h3>Check the download</h3>
+        <p class="muted small" style="margin-top:8px">Put <code>SHA256SUMS.txt</code> from the same release next to the file:</p>
+        <pre>sha256sum -c SHA256SUMS.txt --ignore-missing</pre>
+      </div>
+      <div>
+        <h3>Check where it was built</h3>
+        <p class="muted small" style="margin-top:8px">With the GitHub CLI, proof that the file came from this repository's workflow:</p>
+        <pre>gh attestation verify Cernux_*_x64-setup.exe --repo cernux/cernux</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="oss-h">
+  <div class="wrap">
+    <h2 id="oss-h">Free and open source.</h2>
+    <div class="two">
+      <p class="muted">Cernux is licensed under the <a href="https://github.com/cernux/cernux/blob/main/LICENSE">GNU GPL, version 3 or later</a>. You can read every line, build it yourself and share it. Modified versions must stay open, and must use a different name and logo.</p>
+      <p class="muted">Bugs, ideas and questions are welcome as <a href="https://github.com/cernux/cernux/issues">GitHub issues</a>. Code contributions are not accepted for now. Security problems go through the private report, never a public issue.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band alt">
+  <div class="wrap">
+    <div>
+      <a class="brand" href="#top" aria-label="Cernux, back to the top"><svg viewBox="0 0 280 280" aria-hidden="true"><use href="#mark" transform="translate(140 52)"/></svg>CERNUX</a>
+      <p>© 2026 The Cernux authors. Cernux is free software under the GPL-3.0-or-later and comes with no warranty. Not affiliated with KeePass, KeePassXC, Bitwarden, Vaultwarden, 1Password, Passbolt, Zabbix or Proxmox. This site sets no cookies and loads nothing from other sites; the download buttons ask GitHub for the latest release.</p>
+    </div>
+    <nav aria-label="Project links">
+      <a href="https://github.com/cernux/cernux">Source</a>
+      <a href="https://github.com/cernux/cernux/releases">Releases</a>
+      <a href="https://github.com/cernux/cernux/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/cernux/cernux/blob/main/SECURITY.md">Security</a>
+      <a href="https://github.com/cernux/cernux/issues">Issues</a>
+    </nav>
+  </div>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>
