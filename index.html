@@ -165,7 +165,7 @@ footer p{font-size:14px;color:var(--muted);margin-top:10px;max-width:46em}
   <div class="wrap">
     <div>
       <h1>Where <span class="g">hosts</span> meet <span class="y">credentials</span>.</h1>
-      <p class="lede">Cernux is a desktop SSH client that <b>finds your servers where you already keep them</b> (infrastructure as code, inventories, logs, Zabbix, Proxmox VE) and <b>takes their passwords from the password manager you already use</b>. Nothing is copied into it and nothing goes to a cloud.</p>
+      <p class="lede">Cernux is a desktop SSH client that <b>finds your servers where you already keep them</b> (infrastructure as code, inventories, Zabbix, Proxmox VE) and <b>takes their passwords from the password manager you already use</b>. Nothing is copied into it and nothing goes to a cloud.</p>
       <div class="cta">
         <a class="btn primary" id="dl-main" href="#download">Download</a>
         <a class="btn" href="https://github.com/cernux/cernux">Source code</a>
@@ -191,7 +191,7 @@ footer p{font-size:14px;color:var(--muted);margin-top:10px;max-width:46em}
       <ul class="side hosts" aria-label="Host sources">
         <li class="side-h">Hosts from what you already have</li>
         <li><b>inventory.ini</b><span>Ansible, YAML, JSON, CSV</span></li>
-        <li><b>auth.log</b><span>logs, notes, anything</span></li>
+        <li><b>main.tf</b><span>Terraform, HCL</span></li>
         <li><b>Zabbix</b><span>the hosts it monitors</span></li>
         <li><b>Proxmox VE</b><span>VMs and containers</span></li>
       </ul>
@@ -209,7 +209,7 @@ footer p{font-size:14px;color:var(--muted);margin-top:10px;max-width:46em}
       <svg class="links" id="links" aria-hidden="true"></svg>
     </div>
     <ol class="steps">
-      <li><h3>Bring in what you have</h3><p>Drop inventories, YAML, JSON, CSV or plain logs: Cernux keeps the IP addresses and ignores the rest. Or connect Zabbix or Proxmox VE, and the list keeps itself up to date.</p></li>
+      <li><h3>Bring in what you have</h3><p>Drop inventories, Terraform files, YAML, JSON or CSV: Cernux keeps the IP addresses and ignores the rest. Or connect Zabbix or Proxmox VE, and the list keeps itself up to date.</p></li>
       <li><h3>Pick the credential</h3><p>Click a host and Cernux asks your password managers for matching entries, e.g. by the entry URL <code>ssh://10.20.0.11</code>. You choose; nothing is tried behind your back.</p></li>
       <li><h3>You are in</h3><p>The server key is checked before any password is sent. Become root with <code>sudo -i</code> if you want. Cernux remembers where the credential was, never the password.</p></li>
     </ol>
@@ -235,7 +235,7 @@ footer p{font-size:14px;color:var(--muted);margin-top:10px;max-width:46em}
       <div class="shot"><video class="clip" src="media/clips/import.mp4" poster="media/clips/import.jpg" muted loop playsinline preload="none" aria-label="Pasting an Ansible inventory: its IP addresses become a list of hosts"></video></div>
       <div>
         <h3>Any text is an inventory</h3>
-        <p>Drop or paste Ansible inventories, YAML, JSON, CSV, HCL, Bitvise files or plain logs. Cernux keeps the IP addresses and ignores everything else; nothing in the files is ever run.</p>
+        <p>Drop or paste Ansible inventories, Terraform (HCL), YAML, JSON, CSV or Bitvise files. Cernux keeps the IP addresses and ignores everything else; nothing in the files is ever run.</p>
         <ul>
           <li>Infrastructure as code stays the source of truth: import the Ansible and Terraform files of your IaC repository and the list follows them as the code changes (removed hosts are marked for review, never deleted).</li>
           <li>Contexts keep production and staging apart, even when they use the same addresses.</li>
