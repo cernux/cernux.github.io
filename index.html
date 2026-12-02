@@ -258,7 +258,7 @@ footer p{font-size:14px;color:var(--muted);margin-top:10px;max-width:46em}
       <div class="shot"><video class="clip" src="media/clips/root.mp4" poster="media/clips/root.jpg" muted loop playsinline preload="none" aria-label="Connecting to db01 with Become root ticked: a root shell, the tab marked ROOT"></video></div>
       <div>
         <h3>Root when you need it</h3>
-        <p>Tick "Become root" and Cernux answers the <code>sudo</code> prompt with the same credential, or asks you for another. The tab is marked ROOT.</p>
+        <p>Tick "Become root", pick <code>sudo -i</code>, <code>sudo -s</code>, <code>sudo su -</code> or <code>su -</code>, and Cernux answers the <code>sudo</code> prompt with the same credential, asks you for another, or sends none. The tab is marked ROOT until you leave the root shell.</p>
         <ul>
           <li>The password is typed only while the sudo prompt is really waiting, never into the shell.</li>
           <li>Your keys are held back while Cernux answers; Ctrl+C still cancels.</li>
