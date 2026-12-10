@@ -288,6 +288,7 @@ footer p{font-size:14px;color:var(--muted);margin-top:10px;max-width:46em}
       </div>
     </div>
     <div class="grid">
+      <div class="card" style="grid-column:1/-1"><h3>AI assistants, on your terms</h3><p>Claude Code, Cursor, Codex or any other MCP client on your computer can work in your open SSH sessions: it runs commands in a tab of its own, where you see everything it types. Nothing listens until you register one. You decide per server whether it may, approve its commands, and stop or revoke it at any moment. <a href="https://github.com/cernux/cernux/blob/main/docs/integrations/AI_ASSISTANTS.md">How it works</a></p></div>
       <div class="card"><h3>Tabs and windows</h3><p>Drag tabs to reorder or out of the window to detach them; sessions survive the move. Or give every terminal its own window, arranged for you.</p></div>
       <div class="card"><h3>Server keys first</h3><p>Unknown servers show their fingerprint before anything is sent. A changed key blocks the connection.</p></div>
       <div class="card"><h3>Safe paste and clipboard</h3><p>Pasted text cannot carry hidden commands. Programs on the server may copy to your clipboard (OSC 52) only with your permission.</p></div>
@@ -328,7 +329,7 @@ footer p{font-size:14px;color:var(--muted);margin-top:10px;max-width:46em}
         <ul>
           <li>Your data at rest while Cernux is locked: hosts, lists, references, API keys and pairings are encrypted with a key derived from your master password.</li>
           <li>Server passwords are fetched when you connect and wiped from memory afterwards (best effort); they are not stored unless you choose to.</li>
-          <li>The interface never receives secrets, and every action checks the lock state.</li>
+          <li>The interface never receives secrets (the one exception: an AI assistant's own key, shown so you can set it up), and every action checks the lock state.</li>
           <li>Updates are signed, and installed only when you click. The daily check sends nothing about you, and you can switch it off.</li>
         </ul>
       </div>
@@ -337,6 +338,7 @@ footer p{font-size:14px;color:var(--muted);margin-top:10px;max-width:46em}
         <ul>
           <li>Malware, a keylogger or an administrator on your computer while Cernux is unlocked.</li>
           <li>A compromised password manager or server.</li>
+          <li>An AI assistant you allow in: what it reads goes to its model's provider, and the commands you approve run with your rights.</li>
           <li>Losing the master password: the local data cannot be recovered (your password managers are not affected).</li>
         </ul>
       </div>
