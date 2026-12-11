@@ -178,7 +178,7 @@ footer p{font-size:14px;color:var(--muted);margin-top:10px;max-width:46em}
     </div>
     <figure class="window">
       <video class="clip" src="media/clips/hero.mp4" poster="media/clips/hero.jpg" muted loop playsinline preload="metadata" aria-label="Adding Zabbix lists five servers; connecting to one, Cernux shows the credentials found in KeePassXC and in Vaultwarden, and remembers the choice; five servers in five tabs, then each in its own window, and back"></video>
-      <figcaption>Add Zabbix and your servers appear. Two password managers know one of them: pick a credential once, Cernux remembers it. Then five servers in tabs, or each in its own window. <a href="media/cernux-tour.mp4">Watch the whole tour</a> (about 3 minutes).</figcaption>
+      <figcaption>Add Zabbix and your servers appear. Two password managers know one of them: pick a credential once, Cernux remembers it. Then five servers in tabs, or each in its own window. <a href="media/cernux-tour.mp4">Watch the whole tour</a> (about 4 minutes).</figcaption>
     </figure>
   </div>
 </section>
@@ -287,8 +287,19 @@ footer p{font-size:14px;color:var(--muted);margin-top:10px;max-width:46em}
         </ul>
       </div>
     </div>
+    <div class="feature">
+      <div class="shot"><video class="clip" src="media/clips/ai.mp4" poster="media/clips/ai.jpg" muted loop playsinline preload="none" aria-label="Registering Claude Code in Settings, AI assistants; hiding db01 from it in Edit host; the first time it uses web01, Cernux asks and the access is chosen; its command waits for approval in a tab of its own, then runs; Revoke on the tab takes the access back"></video></div>
+      <div>
+        <h3>AI assistants, on your terms</h3>
+        <p>Claude Code, Cursor, Codex or any other MCP client on your computer can work in your open SSH sessions: it runs commands in a tab of its own, where you see everything it types, and it never sees your passwords. Nothing listens until you register one.</p>
+        <ul>
+          <li>For each server, or a whole list at once: ask me, allowed with each command approved by you, allowed without asking, or hidden from it.</li>
+          <li>The first time it uses a server still set to "Ask me", Cernux asks you and remembers the answer. Its access to your own tab is separate: none, read, or type with your approval.</li>
+          <li>Stop it or take the access back from the tab at any moment. <a href="https://github.com/cernux/cernux/blob/main/docs/integrations/AI_ASSISTANTS.md">How it works</a></li>
+        </ul>
+      </div>
+    </div>
     <div class="grid">
-      <div class="card" style="grid-column:1/-1"><h3>AI assistants, on your terms</h3><p>Claude Code, Cursor, Codex or any other MCP client on your computer can work in your open SSH sessions: it runs commands in a tab of its own, where you see everything it types. Nothing listens until you register one. You decide per server whether it may, approve its commands, and stop or revoke it at any moment. <a href="https://github.com/cernux/cernux/blob/main/docs/integrations/AI_ASSISTANTS.md">How it works</a></p></div>
       <div class="card"><h3>Tabs and windows</h3><p>Drag tabs to reorder or out of the window to detach them; sessions survive the move. Or give every terminal its own window, arranged for you.</p></div>
       <div class="card"><h3>Server keys first</h3><p>Unknown servers show their fingerprint before anything is sent. A changed key blocks the connection.</p></div>
       <div class="card"><h3>Safe paste and clipboard</h3><p>Pasted text cannot carry hidden commands. Programs on the server may copy to your clipboard (OSC 52) only with your permission.</p></div>
