@@ -25,8 +25,10 @@
     .then((list) => {
       const rel = Array.isArray(list) ? list.find((x) => !x.draft) : null;
       if (!rel) return;
-      const ver = document.getElementById("ver");
-      ver.textContent = rel.tag_name;
+      for (const id of ["ver", "ver-hero"]) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = rel.tag_name;
+      }
       for (const a of document.querySelectorAll("[data-asset]")) {
         const asset = (rel.assets || []).find((x) => x.name.endsWith(a.dataset.asset));
         a.href = asset ? asset.browser_download_url : rel.html_url;
