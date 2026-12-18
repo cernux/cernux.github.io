@@ -6,7 +6,9 @@
 
   // Which system is this? (Only to put its downloads first; nothing is stored or sent.)
   const ua = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || "";
-  const os = /win/i.test(ua) ? "windows" : /mac|iphone|ipad/i.test(ua) ? "mac" : /linux|x11|cros/i.test(ua) ? "linux" : null;
+  // (Phones and tablets: none; an iPad says it is a Mac, but Macs have no touch screen.)
+  const mobile = /android|iphone|ipad/i.test(navigator.userAgent) || (/mac/i.test(ua) && navigator.maxTouchPoints > 1);
+  const os = mobile ? null : /win/i.test(ua) ? "windows" : /mac/i.test(ua) ? "mac" : /linux|x11|cros/i.test(ua) ? "linux" : null;
   const NAMES = { windows: "Windows", mac: "macOS", linux: "Linux" };
   const main = document.getElementById("dl-main");
   if (os) {
@@ -33,7 +35,8 @@
         const asset = (rel.assets || []).find((x) => x.name.endsWith(a.dataset.asset));
         a.href = asset ? asset.browser_download_url : rel.html_url;
       }
-      if (os) {
+      // On a Mac the button stays on the downloads: the page cannot tell Apple silicon from Intel.
+      if (os && os !== "mac") {
         const first = document.querySelector(`.os[data-os="${os}"] [data-asset]`);
         if (first) main.href = first.href;
       }
@@ -78,20 +81,31 @@
   window.addEventListener("load", draw);
 
   // The short videos play by themselves (muted; they have no sound) while they are on screen,
-  // unless the visitor asked for reduced motion: then they get the usual controls instead.
+  // unless the visitor paused them or asked for reduced motion. They always have controls.
   const clips = [...document.querySelectorAll("video.clip")];
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
-    for (const v of clips) v.controls = true;
-  } else {
+  for (const v of clips) v.controls = true;
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+    const paused = new WeakSet(); // by the visitor
+    const leaving = new WeakSet(); // off screen: paused here
     const io = new IntersectionObserver(
       (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) e.target.play().catch(() => {});
-          else e.target.pause();
+        for (const { isIntersecting, target: v } of entries) {
+          if (isIntersecting) {
+            if (!paused.has(v)) v.play().catch(() => {});
+          } else if (!v.paused) {
+            leaving.add(v);
+            v.pause();
+          }
         }
       },
       { threshold: 0.4 },
     );
-    for (const v of clips) io.observe(v);
+    for (const v of clips) {
+      v.addEventListener("play", () => paused.delete(v));
+      v.addEventListener("pause", () => {
+        if (!leaving.delete(v) && !document.hidden) paused.add(v);
+      });
+      io.observe(v);
+    }
   }
 }
