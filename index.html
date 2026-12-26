@@ -109,10 +109,13 @@ svg.links{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-eve
 /* features */
 .feature{display:grid;gap:28px 64px;align-items:center;margin-top:clamp(56px,7vw,96px)}
 @media(min-width:900px){.feature{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.feature.flip{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.feature.flip .frame{order:2}}
-.feature .kicker{display:block;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
-.feature h3{font-size:clamp(22px,2.2vw,27px);font-weight:650;letter-spacing:-.022em}
-.feature p{margin-top:12px;color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px;margin-top:clamp(64px,8vw,104px)}
+.feature .kicker,.feature-ai .kicker{display:block;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+.feature h3,.feature-ai h3{font-size:clamp(22px,2.2vw,27px);font-weight:650;letter-spacing:-.022em}
+.feature p,.feature-ai p{margin-top:12px;color:var(--muted)}
+.feature-ai{margin-top:clamp(56px,7vw,96px)}
+.feature-ai .two{gap:20px 40px;margin-top:0;align-items:start}
+.feature-ai .two+.two{gap:20px;margin-top:32px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;margin-top:clamp(64px,8vw,104px)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px}
 .card .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;margin-bottom:16px;color:var(--green);background:color-mix(in srgb,var(--green) 9%,transparent);border:1px solid color-mix(in srgb,var(--green) 22%,transparent)}
 .card .ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -243,46 +246,22 @@ footer p{font-size:13.5px;color:var(--dim);margin-top:12px;max-width:46em}
     <div class="feature">
       <div class="frame"><video class="clip" src="media/clips/sources.mp4" poster="media/clips/sources.jpg" muted loop playsinline preload="none" aria-label="Adding Proxmox VE in Settings, confirming its certificate, and its virtual machines appearing in the list"></video></div>
       <div>
-        <span class="kicker">Sources</span><h3>Lists that keep themselves up to date</h3>
-        <p>Connect Cernux to Zabbix or Proxmox VE with a read-only token, and your servers appear with their names. Cernux asks again on the schedule you choose: new machines are added, gone ones are marked for you to review.</p>
+        <span class="kicker">Hosts</span><h3>Lists that keep themselves up to date</h3>
+        <p>Drop Ansible, Terraform, YAML, JSON or CSV files, or connect Zabbix or Proxmox VE with a read-only token.</p>
         <ul class="checks">
-          <li>Zabbix: the hosts it monitors, optionally only some host groups.</li>
-          <li>Proxmox VE: virtual machines and containers with their IP, optionally by tag or pool.</li>
-          <li>A self-signed certificate is trusted only after you compare its fingerprint, like an SSH server key.</li>
+          <li>New machines are added; gone ones are marked for you to review, never deleted.</li>
+          <li>From files Cernux keeps only the IP addresses, and nothing in them is ever run.</li>
         </ul>
       </div>
     </div>
     <div class="feature flip">
-      <div class="frame"><video class="clip" src="media/clips/import.mp4" poster="media/clips/import.jpg" muted loop playsinline preload="none" aria-label="Pasting an Ansible inventory: its IP addresses become a list of hosts"></video></div>
-      <div>
-        <span class="kicker">Import</span><h3>Any text is an inventory</h3>
-        <p>Drop or paste Ansible inventories, Terraform (HCL), YAML, JSON, CSV or Bitvise files. Cernux keeps the IP addresses and ignores everything else; nothing in the files is ever run.</p>
-        <ul class="checks">
-          <li>Infrastructure as code stays the source of truth: import the Ansible and Terraform files of your IaC repository and the list follows them as the code changes (removed hosts are marked for review, never deleted).</li>
-          <li>Contexts keep production and staging apart, even when they use the same addresses.</li>
-        </ul>
-      </div>
-    </div>
-    <div class="feature">
       <div class="frame"><img src="media/credentials.webp" width="1578" height="906" loading="lazy" alt="The Connect dialog for 10.20.0.11 listing two KeePassXC entries and one Vaultwarden entry, with Remember this choice ticked"></div>
       <div>
         <span class="kicker">Credentials</span><h3>Passwords stay in your password manager</h3>
-        <p>Cernux shows the entries that match the host and lets you choose. It keeps a reference to the entry, so the next connection is one click, and it never copies your vault.</p>
+        <p>Cernux shows the entries that match the host. You choose one, and the next connection is one click.</p>
         <ul class="checks">
-          <li>KeePassXC is paired once and approved inside KeePassXC.</li>
-          <li>Several managers at once, limited per context (for example only the client's vault for the client's servers).</li>
-          <li>When a password you typed for a manual connection works, Cernux offers to save it, in your manager or in its own vault. Your choice.</li>
-        </ul>
-      </div>
-    </div>
-    <div class="feature flip">
-      <div class="frame"><video class="clip" src="media/clips/root.mp4" poster="media/clips/root.jpg" muted loop playsinline preload="none" aria-label="Connecting to db01 with Become root ticked: a root shell, the tab marked ROOT"></video></div>
-      <div>
-        <span class="kicker">Root</span><h3>Root when you need it</h3>
-        <p>Tick "Become root" and pick <code>sudo -i</code>, <code>sudo -s</code>, <code>sudo su -</code> or <code>su -</code>. If <code>sudo</code> asks for a password, Cernux answers its prompt once with the same credential; otherwise you type it. The tab is marked ROOT until you leave the root shell.</p>
-        <ul class="checks">
-          <li>The password is typed only while the sudo prompt is really waiting, never into the shell.</li>
-          <li>Your keys are held back while Cernux answers; Ctrl+C still cancels.</li>
+          <li>It keeps a reference to the entry and never copies your vault.</li>
+          <li>Several managers at once: for example, only the client's vault for the client's servers.</li>
         </ul>
       </div>
     </div>
@@ -290,57 +269,37 @@ footer p{font-size:13.5px;color:var(--dim);margin-top:12px;max-width:46em}
       <div class="frame"><video class="clip" src="media/clips/sftp.mp4" poster="media/clips/sftp.jpg" muted loop playsinline preload="none" aria-label="Opening SFTP from a terminal tab and copying a file from the server to this computer"></video></div>
       <div>
         <span class="kicker">SFTP</span><h3>Files on the same connection</h3>
-        <p>Open SFTP from a terminal tab without logging in again. Two panes, driven from the keyboard: arrows to move, Shift+arrows to copy to the other side.</p>
+        <p>Open SFTP from a terminal tab without logging in again: two panes, driven from the keyboard.</p>
         <ul class="checks">
           <li>Type to filter, with wildcards and <code>/regex/</code>.</li>
-          <li>A transfer queue you can cancel, recent folders, rename and delete (local files go to the Trash).</li>
+          <li>A transfer queue you can cancel, and recent folders.</li>
         </ul>
       </div>
     </div>
-    <div class="feature flip">
-      <div class="frame"><video class="clip" src="media/clips/lock.mp4" poster="media/clips/lock.jpg" muted loop playsinline preload="none" aria-label="Setting automatic locking to 5 minutes in Settings, then locking and unlocking Cernux"></video></div>
-      <div>
-        <span class="kicker">Lock</span><h3>Locks itself when you step away</h3>
-        <p>After the minutes you choose without using it (15 by default, anything from 1 minute to a day), Cernux locks: its data is encrypted again, its other windows close and the main window asks for your master password. You can also lock it yourself at any moment.</p>
+    <div class="feature-ai">
+      <div class="two">
+        <div>
+          <span class="kicker">AI assistants</span><h3>AI assistants, on your terms</h3>
+          <p>Claude Code, Cursor, Codex or any other MCP client can work in your open SSH sessions, in a tab of its own where you see everything it types. It never sees your passwords. <a href="https://github.com/cernux/cernux/blob/main/docs/integrations/AI_ASSISTANTS.md">How it works</a></p>
+        </div>
         <ul class="checks">
-          <li>Your SSH sessions keep running in the background while it is locked, or close, if you prefer.</li>
-          <li>Password managers are locked with it: Bitwarden's session, Passbolt's passphrase and 1Password's sign-in are dropped.</li>
+          <li>For each server: ask me, approve each command, allow without asking, or hide it. Stop it or take the access back at any moment.</li>
+          <li>Let it watch the long jobs: it reads your terminal until the backup or the upgrade ends, and tells you whether it went well.</li>
         </ul>
       </div>
-    </div>
-    <div class="feature">
-      <div class="frame"><video class="clip" src="media/clips/ai.mp4" poster="media/clips/ai.jpg" muted loop playsinline preload="none" aria-label="Registering Claude Code in Settings, AI assistants; hiding db01 from it in Edit host; the first time it uses web01, Cernux asks and the access is chosen; its command waits for approval in a tab of its own, then runs; Revoke on the tab takes the access back"></video></div>
-      <div>
-        <span class="kicker">AI assistants</span><h3>AI assistants, on your terms</h3>
-        <p>Claude Code, Cursor, Codex or any other MCP client on your computer can work in your open SSH sessions: it runs commands in a tab of its own, where you see everything it types, and it never sees your passwords. Nothing listens until you register one.</p>
-        <ul class="checks">
-          <li>For each server: ask me, allowed with each command approved by you, allowed without asking, or hidden from it. All but "without asking" can be set for a whole list at once.</li>
-          <li>The first time it uses a server still set to "Ask me", Cernux asks you and remembers the answer. Its access to your own tab is separate: none, read, or type with your approval.</li>
-          <li>Stop it or take the access back from the tab at any moment. <a href="https://github.com/cernux/cernux/blob/main/docs/integrations/AI_ASSISTANTS.md">How it works</a></li>
-        </ul>
+      <div class="two">
+        <div class="frame"><video class="clip" src="media/clips/ai.mp4" poster="media/clips/ai.jpg" muted loop playsinline preload="none" aria-label="Registering Claude Code in Settings, AI assistants; hiding db01 from it in Edit host; the first time it uses web01, Cernux asks and the access is chosen; its command waits for approval in a tab of its own, then runs; Revoke on the tab takes the access back"></video></div>
+        <div class="frame"><video class="clip" src="media/clips/ai-watch.mp4" poster="media/clips/ai-watch.jpg" muted loop playsinline preload="none" aria-label="A backup runs on web01; below, the user asks Claude to read that terminal every 10 seconds until it finishes; Claude reads it four times and reports that the backup went well, with 0 errors"></video></div>
       </div>
-    </div>
-    <div class="feature flip">
-      <div class="frame"><video class="clip" src="media/clips/ai-watch.mp4" poster="media/clips/ai-watch.jpg" muted loop playsinline preload="none" aria-label="A backup runs on web01; below, the user asks Claude to read that terminal every 10 seconds until it finishes; Claude reads it four times and reports that the backup went well, with 0 errors"></video></div>
-      <div>
-        <span class="kicker">AI assistants</span><h3>Let it watch the long jobs</h3>
-        <p>A backup, an upgrade, a build: ask your assistant to read the terminal every 10 seconds until what is running there finishes, and to tell you whether it went well.</p>
-        <ul class="checks">
-          <li>Reading is all it needs: set your tab to "Read" and it cannot type there.</li>
-          <li>It only gets what the tab shows after you let it in.</li>
-        </ul>
-        <p class="small">Demo servers; the conversation in the video is scripted.</p>
-      </div>
+      <p class="small">Demo servers; the assistant in the videos is scripted.</p>
     </div>
     <div class="grid">
-      <div class="card"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="13" height="12" rx="2"/><path d="M8 8V6a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-3"/></svg></span><h3>Tabs and windows</h3><p>Drag tabs to reorder or out of the window to detach them; sessions survive the move. Or give every terminal its own window, arranged for you.</p></div>
-      <div class="card"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg></span><h3>Server keys first</h3><p>Unknown servers show their fingerprint before anything is sent. A changed key blocks the connection.</p></div>
-      <div class="card"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V3h6v1.5M9 11h6M9 15h4"/></svg></span><h3>Safe paste and clipboard</h3><p>Pasted text cannot carry hidden commands. Programs on the server may copy to your clipboard (OSC 52) only with your permission.</p></div>
-      <div class="card"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><h3>Encrypted, local</h3><p>Lists, connections and settings are kept on your computer, encrypted with your own master password (Argon2id, XChaCha20-Poly1305). Encrypted backups too.</p></div>
-      <div class="card"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><h3>Lists that keep up</h3><p>Imported files are watched for changes; Zabbix and Proxmox VE are asked again on your schedule, with read-only tokens. New hosts appear with their names; gone ones are marked, never deleted.</p></div>
+      <div class="card"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l5 5-5 5M12 18h8"/></svg></span><h3>Root when you need it</h3><p><code>sudo -i</code> or <code>su -</code> with the same credential, typed only while the prompt is really waiting. The tab is marked ROOT.</p></div>
+      <div class="card"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><h3>Locks itself</h3><p>After the minutes you choose, Cernux locks and your password managers lock with it. Your SSH sessions keep running, or close, if you prefer.</p></div>
+      <div class="card"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="13" height="12" rx="2"/><path d="M8 8V6a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-3"/></svg></span><h3>Tabs and windows</h3><p>Drag a tab out to detach it, or give every terminal its own window. 12 themes, 5 bundled fonts and search in the scrollback.</p></div>
+      <div class="card"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg></span><h3>Careful with servers</h3><p>The server key is checked before anything is sent, and a changed one blocks the connection. Pasted text cannot carry hidden commands.</p></div>
       <div class="card"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span><h3>Contexts</h3><p>Production, staging, client A: the same IP in two contexts is two machines, each with its own credentials.</p></div>
-      <div class="card"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"/></svg></span><h3>Comfortable for hours</h3><p>12 themes, 5 bundled terminal fonts, adjustable scale, search in the scrollback.</p></div>
-      <div class="card"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span><h3>Updates when you say so</h3><p>When you unlock it and once a day after that, Cernux checks for a new version and tells you. Updates are signed; "Update and restart" waits for your click.</p></div>
+      <div class="card"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span><h3>Updates when you say so</h3><p>Cernux checks for a new version and tells you. Updates are signed, and "Update and restart" waits for your click.</p></div>
     </div>
   </div>
 </section>
@@ -413,23 +372,13 @@ footer p{font-size:13.5px;color:var(--dim);margin-top:12px;max-width:46em}
   </div>
 </section>
 
-<section class="band alt" aria-labelledby="oss-h">
-  <div class="wrap">
-    <span class="eyebrow">Open source</span>
-    <h2 id="oss-h">Free and open source.</h2>
-    <div class="two">
-      <p class="muted">Cernux is licensed under the <a href="https://github.com/cernux/cernux/blob/main/LICENSE">GNU GPL, version 3 or later</a>. You can read every line, build it yourself and share it. Modified versions must stay open, and must use a different name and logo.</p>
-      <p class="muted">Bugs, ideas and questions are welcome as <a href="https://github.com/cernux/cernux/issues">GitHub issues</a>. Code contributions are not accepted for now. Security problems go through the private report, never a public issue.</p>
-    </div>
-  </div>
-</section>
 </main>
 
 <footer class="band">
   <div class="wrap">
     <div>
       <a class="brand" href="#top" aria-label="Cernux, back to the top"><svg viewBox="28 25 224 224" aria-hidden="true"><use href="#mark" transform="translate(140 64)"/></svg>CERNUX</a>
-      <p>© 2026 The Cernux authors. Cernux is free software under the GPL-3.0-or-later and comes with no warranty. Not affiliated with KeePass, KeePassXC, Bitwarden, Vaultwarden, 1Password, Passbolt, Zabbix or Proxmox. This site sets no cookies and loads nothing from other sites; the download buttons ask GitHub for the latest release.</p>
+      <p>© 2026 The Cernux authors. Cernux is free software under the <a href="https://github.com/cernux/cernux/blob/main/LICENSE">GPL-3.0-or-later</a> and comes with no warranty; modified versions must use a different name and logo. Bugs, ideas and questions are welcome as <a href="https://github.com/cernux/cernux/issues">GitHub issues</a>; code contributions are not accepted for now. Not affiliated with KeePass, KeePassXC, Bitwarden, Vaultwarden, 1Password, Passbolt, Zabbix or Proxmox. This site sets no cookies and loads nothing from other sites; the download buttons ask GitHub for the latest release.</p>
     </div>
     <nav aria-label="Project links">
       <a href="https://github.com/cernux/cernux">Source</a>
